@@ -74,18 +74,17 @@
             });
             page.find('.imc-model-link').each(function () {
                 var el = jQuery(this);
-                var slug = el.attr('data-model-slug');
-                var name = el.attr('data-model');
-                var url = safeUrl(dealer.modelLinks[slug]);
-                if (!url ? safeUrl(dealer.modelBase) : false) {
-                    url = dealer.modelBase.replace(/\/$/, '') + '/' + encodeURIComponent(slug);
+                var name = String(el.attr('data-model') || '').trim();
+                var inventory = safeUrl(dealer.links.inventory);
+
+                if (!inventory || !name) {
+                    setLink(el, '');
+                    return;
                 }
-                if (!url ? safeUrl(dealer.links.inventory) : false) {
-                    var destination = new URL(dealer.links.inventory, window.location.href);
-                    destination.searchParams.set(dealer.modelSearchKey, name);
-                    url = destination.href;
-                }
-                setLink(el, url);
+
+                var destination = new URL(inventory, window.location.href);
+                destination.searchParams.set('s', name);
+                setLink(el, destination.href);
             });
             page.find('.imc-search-button').text(dealer.search.buttonText || 'View Results');
         }
